@@ -1,6 +1,9 @@
+from uuid import UUID
+
 import requests
 from django.conf import settings
 from django.shortcuts import redirect, render
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .services import ApiError, read_response
@@ -110,3 +113,32 @@ def delete_product(request, product_id):
     except ApiError as error:
         return error_page(request, error)
     return redirect("products")
+
+
+@never_cache
+@require_GET
+def track_order(request):
+    code = request.GET.get("code", "").strip()
+    context = {"code": code}
+    status = 200
+
+    if "code" in request.GET:
+        try:
+            # Normalize the code before inserting it into the API URL.
+            tracking_code = UUID(code)
+        except ValueError:
+            context["errors"] = {"code": ["Enter a valid tracking code."]}
+            return render(request, "core/tracking.html", context, status=400)
+
+        url = f"{settings.STORE_API_URL}/orders/{tracking_code}/"
+        try:
+            response = requests.get(url, headers=JSON_HEADERS, timeout=5)
+            context["report"] = read_response(response)
+        except requests.RequestException:
+            context["errors"] = {"detail": ["The tracking API could not be reached."]}
+            status = 502
+        except ApiError as error:
+            context["errors"] = error.detail
+            status = error.status
+
+    return render(request, "core/tracking.html", context, status=status)

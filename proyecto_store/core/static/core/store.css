@@ -35,6 +35,7 @@ summary { cursor: pointer; color: #912e28; }
 label { display: grid; gap: .3rem; font-weight: 600; }
 input, textarea, select { padding: .6rem; border: 1px solid #97aaa3; border-radius: .25rem; background: #fff; font: inherit; }
 .product-form button { justify-self: start; }
+.tracking-report { margin-top: 1.5rem; padding: 1rem; border: 1px solid #ccd7d3; background: #fff; overflow-wrap: anywhere; }
 .error { margin-block: 1rem; padding: .8rem; background: #fff0eb; border-left: .3rem solid #912e28; }
 :focus-visible { outline: 3px solid #188075; outline-offset: 3px; }
 @media (max-width: 42rem) { .detail { grid-template-columns: 1fr; } }

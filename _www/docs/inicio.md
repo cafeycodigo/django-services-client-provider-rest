@@ -12,6 +12,7 @@ Construiremos un catálogo de videojuegos. Un servidor Django guarda los juegos 
 | [2. Consumir con requests](./consumir-api.md) | Otro proceso puede listar, crear, consultar, editar y eliminar. |
 | [3. Usuario y contraseña](./login-bearer.md) | El usuario inicia sesión por HTTP y recibe un token Bearer. |
 | [4. Token generado para un usuario](./token-usuario.md) | Un administrador provisiona una clave para un cliente que trabaja sin login interactivo. |
+| [Práctica con MICRO-STORE](./micro-store.md) | Solicitar el catálogo, crear un pedido y consultar su estado sin Bearer token. |
 
 ## Antes de empezar
 

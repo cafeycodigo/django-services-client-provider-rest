@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% block title %}Track order{% endblock %}
+{% block content %}
+<h1>Track your order</h1>
+<p>Enter the tracking code you received when you placed your order.</p>
+<form method="get" action="{% url 'order-tracking' %}" class="product-form">
+  <label>
+    Tracking code
+    <input name="code" value="{{ code }}" maxlength="36" spellcheck="false" autocomplete="off" required>
+  </label>
+  <button class="button" type="submit">Check status</button>
+</form>
+{% if errors %}{% include "core/errors.html" %}{% endif %}
+{% if report %}
+<section class="tracking-report" aria-labelledby="order-status">
+  <h2 id="order-status">{{ report.status_label }}</h2>
+  <dl>
+    <dt>Tracking code</dt><dd>{{ report.tracking_code }}</dd>
+    <dt>Last update</dt><dd><time datetime="{{ report.updated_at }}">{{ report.updated_at }}</time></dd>
+    <dt>Total</dt><dd>{{ report.currency }} {{ report.total }}</dd>
+  </dl>
+  <h3>Items</h3>
+  <ul>
+    {% for item in report.items %}
+    <li>{{ item.quantity }} × {{ item.name }} · {{ report.currency }} {{ item.subtotal }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

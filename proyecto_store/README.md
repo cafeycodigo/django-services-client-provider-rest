@@ -12,12 +12,13 @@ cd proyecto_store
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_products
+python manage.py seed_orders
 python manage.py runserver 8008
 ```
 
 Open [the inventory](http://127.0.0.1:8008/) or [the JSON API](http://127.0.0.1:8008/api/v1/products/). Keep the development server threaded so it can handle the page request and the API request at the same time. If you change the port, set `STORE_API_URL` to the new local base URL ending in `/api/v1`.
 
-Para seguir el flujo del comprador, abre la [guía de pedidos y seguimiento](README_PEDIDOS.md). Incluye el catálogo, el envío de productos y cantidades, y la consulta por código sin Bearer token.
+Para consultar un pedido, abre [Track order](http://127.0.0.1:8008/track/) y pega uno de los códigos impresos por `seed_orders`. La [guía de pedidos y seguimiento](README_PEDIDOS.md) muestra el flujo del comprador sin Bearer token.
 
 ## Follow the CRUD
 

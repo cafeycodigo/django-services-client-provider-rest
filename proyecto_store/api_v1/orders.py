@@ -1,18 +1,12 @@
 from collections.abc import Mapping
 
-from django.db import transaction
-from django.db.models import F
 from django.urls import reverse
+from django.views.decorators.cache import never_cache
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from core.models import Order, Product, Receipt, ReceiptDetail
-
-
-class OrderError(Exception):
-    def __init__(self, message, status):
-        super().__init__(message)
-        self.status = status
+from core.models import Order
+from core.orders import OrderError, place_order
 
 
 def order_data(order):
@@ -63,24 +57,7 @@ def read_items(data):
 def create_order(request):
     try:
         quantities = read_items(request.data)
-        with transaction.atomic():
-            receipt = Receipt.objects.create()
-            for product_id in sorted(quantities):
-                quantity = quantities[product_id]
-                # Reserve stock only if the requested quantity is still available.
-                updated = Product.objects.filter(pk=product_id, stock__gte=quantity).update(
-                    stock=F("stock") - quantity
-                )
-                if not updated:
-                    if not Product.objects.filter(pk=product_id).exists():
-                        raise OrderError(f"Product {product_id} was not found.", 404)
-                    raise OrderError(f"Not enough stock for product {product_id}.", 409)
-
-                product = Product.objects.get(pk=product_id)
-                ReceiptDetail.objects.create(
-                    receipt=receipt, product=product, quantity=quantity, unit_price=product.price
-                )
-            order = Order.objects.create(receipt=receipt)
+        order = place_order(quantities)
     except OrderError as error:
         return Response({"detail": str(error)}, status=error.status)
 
@@ -88,6 +65,7 @@ def create_order(request):
     return Response(data, status=201, headers={"Location": data["tracking_url"]})
 
 
+@never_cache
 @api_view(["GET"])
 def track_order(request, tracking_code):
     try:

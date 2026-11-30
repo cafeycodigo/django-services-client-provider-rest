@@ -18,10 +18,13 @@ cd proyecto_store
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_products
+python manage.py seed_orders
 python manage.py runserver 8008
 ```
 
 Para probar desde otro backend o una terminal, la API local acepta estas peticiones **sin usuario, contraseña ni encabezado `Authorization`**. Guarda el código de seguimiento en privado, porque cualquiera que lo conozca puede consultar ese pedido.
+
+Para ejecutar los ejemplos Python, abre otra ventana de CMD en la raíz, activa `venv\Scripts\activate.bat` y entra en `proyecto_store`. Guarda cada ejemplo en un archivo `.py` y ejecútalo con `python nombre_del_archivo.py`. Deja Django ejecutándose en la primera ventana.
 
 ## 2. Solicita el catálogo y elige los IDs
 
@@ -73,7 +76,7 @@ Una compra exitosa responde `201 Created` y empieza en `preparing`. El servidor 
 
 ## 4. Consulta el reporte con el código
 
-Ejecuta el siguiente bloque en otro momento. Ingresa el código que recibiste en el paso anterior.
+Abre [Track order](http://127.0.0.1:8008/track/) y pega el código. La vista de `core` hace un `requests.get()` a la API y muestra el reporte en un template. También puedes usar el siguiente bloque de Python con el mismo código.
 
 ```python
 import requests
@@ -97,6 +100,19 @@ print(report["currency"], report["total"])
 | `in_transit` | El pedido va en camino. |
 | `delivered` | El pedido ya fue entregado. |
 
+Para practicar sin crear pedidos a mano, ejecuta `python manage.py seed_orders` después de `seed_products`. Crea un pedido de prueba por estado, imprime sus códigos y descuenta una unidad del catálogo por pedido nuevo. Volver a ejecutar el comando conserva los estados actuales y evita duplicar pedidos o descontar el stock nuevamente. Usa estos códigos solo en el laboratorio.
+
 ## 5. Actualiza el estado como encargado
 
 Si aún no tienes una cuenta para Django Admin, ejecuta `python manage.py createsuperuser`. En [Django Admin](http://127.0.0.1:8008/admin/), abre **Orders**, busca el código y cambia **Status** a **In transit** o **Delivered**. Guarda y vuelve a ejecutar el GET con el mismo código para ver el cambio. La cuenta del encargado es para Django Admin. El comprador sigue consultando el reporte sin Bearer.
+
+## 6. Sigue el código y comprueba el resultado
+
+1. `api_v1/urls.py` conecta cada URL con su vista mediante `path()`.
+2. `api_v1/orders.py` valida los IDs y cantidades recibidos. `core/orders.py` descuenta el stock y guarda la boleta y el pedido dentro de la misma transacción.
+3. Al abrir **Track order**, `core/views.py` valida el código y llama directamente a la API con `requests.get()`. El template `core/templates/core/tracking.html` muestra la respuesta.
+4. `core/admin.py` permite que el encargado cambie el estado. Consulta el mismo código para verificar el cambio. Repetir el GET de seguimiento no crea otra compra.
+
+**Prueba de error.** Envía dos líneas válidas en formato, pero pide más stock del disponible en la segunda. Espera `409`. Vuelve a consultar el catálogo y verifica que la primera línea tampoco descontó stock.
+
+La [lección de MICRO-STORE en Docusaurus](../_www/docs/micro-store.md) incluye un ejercicio guiado y casos de verificación.
