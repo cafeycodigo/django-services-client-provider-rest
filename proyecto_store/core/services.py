@@ -1,4 +1,14 @@
 import requests
+from django.conf import settings
+
+
+def api_base_url(request):
+    if settings.STORE_API_URL:
+        return settings.STORE_API_URL
+
+    # Call the local listener on its actual port, regardless of the browser Host.
+    port = int(request.META.get("SERVER_PORT", 8008))
+    return f"http://127.0.0.1:{port}/api/v1"
 
 
 class ApiError(Exception):

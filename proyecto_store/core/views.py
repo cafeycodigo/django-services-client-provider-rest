@@ -1,12 +1,11 @@
 from uuid import UUID
 
 import requests
-from django.conf import settings
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .services import ApiError, read_response
+from .services import ApiError, api_base_url, read_response
 
 JSON_HEADERS = {"Accept": "application/json"}
 
@@ -21,7 +20,7 @@ def connection_error(request):
 
 @require_GET
 def product_list(request):
-    url = f"{settings.STORE_API_URL}/products/"
+    url = f"{api_base_url(request)}/products/"
     try:
         response = requests.get(url, headers=JSON_HEADERS, timeout=5)
         products = read_response(response)
@@ -34,7 +33,7 @@ def product_list(request):
 
 @require_GET
 def view_product(request, product_id):
-    url = f"{settings.STORE_API_URL}/products/{product_id}/"
+    url = f"{api_base_url(request)}/products/{product_id}/"
     try:
         response = requests.get(url, headers=JSON_HEADERS, timeout=5)
         product = read_response(response)
@@ -46,7 +45,7 @@ def view_product(request, product_id):
 
 
 def product_form(request, product_id=None):
-    url = f"{settings.STORE_API_URL}/products/"
+    url = f"{api_base_url(request)}/products/"
     if product_id is not None:
         url = f"{url}{product_id}/"
     title = "Add product" if product_id is None else "Edit product"
@@ -54,11 +53,11 @@ def product_form(request, product_id=None):
     status = 200
     try:
         category_response = requests.get(
-            f"{settings.STORE_API_URL}/categories/", headers=JSON_HEADERS, timeout=5
+            f"{api_base_url(request)}/categories/", headers=JSON_HEADERS, timeout=5
         )
         categories = read_response(category_response)
         supplier_response = requests.get(
-            f"{settings.STORE_API_URL}/suppliers/", headers=JSON_HEADERS, timeout=5
+            f"{api_base_url(request)}/suppliers/", headers=JSON_HEADERS, timeout=5
         )
         suppliers = read_response(supplier_response)
         if request.method == "POST":
@@ -104,7 +103,7 @@ def edit_product(request, product_id):
 
 @require_POST
 def delete_product(request, product_id):
-    url = f"{settings.STORE_API_URL}/products/{product_id}/"
+    url = f"{api_base_url(request)}/products/{product_id}/"
     try:
         response = requests.delete(url, headers=JSON_HEADERS, timeout=5)
         read_response(response)
@@ -130,7 +129,7 @@ def track_order(request):
             context["errors"] = {"code": ["Enter a valid tracking code."]}
             return render(request, "core/tracking.html", context, status=400)
 
-        url = f"{settings.STORE_API_URL}/orders/{tracking_code}/"
+        url = f"{api_base_url(request)}/orders/{tracking_code}/"
         try:
             response = requests.get(url, headers=JSON_HEADERS, timeout=5)
             context["report"] = read_response(response)

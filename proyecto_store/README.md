@@ -16,7 +16,7 @@ python manage.py seed_orders
 python manage.py runserver 8008
 ```
 
-Open [the inventory](http://127.0.0.1:8008/) or [the JSON API](http://127.0.0.1:8008/api/v1/products/). Keep the development server threaded so it can handle the page request and the API request at the same time. If you change the port, set `STORE_API_URL` to the new local base URL ending in `/api/v1`.
+Open [the inventory](http://127.0.0.1:8008/) or [the JSON API](http://127.0.0.1:8008/api/v1/products/). Keep the development server threaded so it can handle the page request and the API request at the same time. MICRO-STORE calls `127.0.0.1` on Django's listening port. For example, `python manage.py runserver 0.0.0.0:5001` calls the API on port 5001. Set `STORE_API_URL` only if the API listens at a different address. The value must end in `/api/v1`.
 
 `django-cors-headers` is included in `requirements.txt`. For browser clients, `/api/v1/` accepts origins `http://localhost:5173` and `http://127.0.0.1:5173`. Set `STORE_CORS_ORIGINS` to a comma-separated list of exact origins if your frontend uses another port.
 
