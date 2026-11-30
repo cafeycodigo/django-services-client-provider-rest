@@ -10,7 +10,13 @@ from rest_framework.response import Response
 from core.models import Category, Product, Supplier
 
 
-def product_data(product):
+def product_data(request, product):
+    image_url = ""
+    if product.category.image:
+        # Use the scheme, host and port of the request to build the image URL.
+        image_path = static(product.category.image)
+        image_url = request.build_absolute_uri(image_path)
+
     return {
         "id": product.id,
         "sku": product.sku,
@@ -22,7 +28,7 @@ def product_data(product):
         "category_name": product.category.name,
         "supplier": product.supplier_id,
         "supplier_name": product.supplier.name,
-        "image_url": static(product.category.image) if product.category.image else "",
+        "image_url": image_url,
     }
 
 
@@ -66,7 +72,7 @@ def products(request):
         inventory = Product.objects.select_related("category", "supplier")
         data = []
         for product in inventory:
-            data.append(product_data(product))
+            data.append(product_data(request, product))
         return Response(data)
 
     product = Product()
@@ -77,7 +83,7 @@ def products(request):
         product.save()  # A product without an ID creates a row.
     except IntegrityError:
         return Response({"detail": ["The SKU or related records changed. Please try again."]}, status=409)
-    return Response(product_data(product), status=201)
+    return Response(product_data(request, product), status=201)
 
 
 @api_view(["GET", "PUT", "DELETE"])
@@ -88,7 +94,7 @@ def product_detail(request, product_id):
         return Response({"detail": "Product not found."}, status=404)
 
     if request.method == "GET":
-        return Response(product_data(product))
+        return Response(product_data(request, product))
 
     if request.method == "PUT":
         errors = read_product(product, request.data)
@@ -98,7 +104,7 @@ def product_detail(request, product_id):
             product.save(update_fields=["sku", "name", "description", "price", "stock", "category", "supplier"])
         except IntegrityError:
             return Response({"detail": ["The SKU or related records changed. Please try again."]}, status=409)
-        return Response(product_data(product))
+        return Response(product_data(request, product))
 
     try:
         product.delete()

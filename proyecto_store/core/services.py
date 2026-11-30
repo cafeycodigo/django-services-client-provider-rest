@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 import requests
 from django.conf import settings
 
@@ -9,6 +11,18 @@ def api_base_url(request):
     # Call the local listener on its actual port, regardless of the browser Host.
     port = int(request.META.get("SERVER_PORT", 8008))
     return f"http://127.0.0.1:{port}/api/v1"
+
+
+def browser_image_url(request, image_url):
+    if not image_url or settings.STORE_API_URL:
+        return image_url
+
+    # The local API call uses loopback, but the image loads in the user's browser.
+    image = urlsplit(image_url)
+    api = urlsplit(api_base_url(request))
+    if (image.scheme, image.netloc) != (api.scheme, api.netloc):
+        return image_url
+    return image._replace(scheme=request.scheme, netloc=request.get_host()).geturl()
 
 
 class ApiError(Exception):

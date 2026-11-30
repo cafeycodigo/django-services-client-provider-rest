@@ -1,0 +1,14 @@
+<section class="tracking-report" aria-labelledby="order-status">
+  <h2 id="order-status">{{ report.status_label }}</h2>
+  <dl>
+    <dt>Tracking code</dt><dd><code>{{ report.tracking_code }}</code></dd>
+    <dt>Last update</dt><dd><time datetime="{{ report.updated_at }}">{{ report.updated_at }}</time></dd>
+    <dt>Total</dt><dd>{{ report.currency }} {{ report.total }}</dd>
+  </dl>
+  <h3>Items</h3>
+  <ul>
+    {% for item in report.items %}
+    <li>{{ item.quantity }} × {{ item.name }} · {{ report.currency }} {{ item.subtotal }}</li>
+    {% endfor %}
+  </ul>
+</section>

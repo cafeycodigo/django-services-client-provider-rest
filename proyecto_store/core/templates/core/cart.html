@@ -1,0 +1,48 @@
+{% extends "core/base.html" %}
+{% block title %}Shopping cart{% endblock %}
+{% block content %}
+<section class="heading">
+  <h1>Shopping cart</h1>
+  <a href="{% url 'products' %}">Continue shopping</a>
+</section>
+{% if errors %}{% include "core/errors.html" %}{% endif %}
+{% if retry_checkout %}
+<p>Retry to confirm your previous submission. It will use the same order request.</p>
+{% endif %}
+{% if lines %}
+<div class="cart-list">
+  {% for line in lines %}
+  <article class="cart-line">
+    <div>
+      {% if line.product %}
+      <h2><a href="{% url 'product-view' line.product.id %}">{{ line.product.name }}</a></h2>
+      <p>CLP {{ line.product.price }} each · {{ line.product.stock }} in stock</p>
+      {% else %}<h2>Product #{{ line.id }}</h2>{% endif %}
+      {% if not line.available and not retry_checkout %}<p class="secondary">This quantity is unavailable. Adjust or remove it.</p>{% endif %}
+    </div>
+    {% if retry_checkout %}
+    <p>Quantity: {{ line.quantity }}</p>
+    {% else %}
+    <form method="post" action="{% url 'cart-edit' line.id %}" class="cart-controls">
+      {% csrf_token %}
+      <label>Quantity <input name="quantity" value="{{ line.quantity }}" type="number" min="0" max="1000" required></label>
+      <button class="button" name="action" value="update" type="submit">Update</button>
+      <button class="text-button" name="action" value="remove" type="submit" formnovalidate>Remove</button>
+    </form>
+    {% endif %}
+    <strong>CLP {{ line.subtotal }}</strong>
+  </article>
+  {% endfor %}
+</div>
+<p><strong>Estimated total: CLP {{ total }}</strong></p>
+{% elif not errors %}
+<p>Your cart is empty.</p>
+{% endif %}
+{% if can_checkout or retry_checkout %}
+<form method="post" action="{% url 'cart-submit' %}">
+  {% csrf_token %}
+  <input type="hidden" name="checkout_key" value="{{ checkout_key }}">
+  <button class="button" type="submit">{% if retry_checkout %}Retry order request{% else %}Submit order request{% endif %}</button>
+</form>
+{% endif %}
+{% endblock %}

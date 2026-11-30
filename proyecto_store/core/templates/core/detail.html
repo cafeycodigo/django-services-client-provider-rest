@@ -14,7 +14,13 @@
       <dt>Price</dt><dd>CLP {{ product.price }}</dd>
       <dt>Stock</dt><dd>{{ product.stock }}</dd>
     </dl>
-    <a class="button" href="{% url 'product-edit' product.id %}">Edit product</a>
+    {% if product.stock > 0 %}
+    <form method="post" action="{% url 'cart-add' product.id %}">
+      {% csrf_token %}
+      <button class="button" type="submit">Add to cart</button>
+    </form>
+    {% endif %}
+    <p><a href="{% url 'product-edit' product.id %}">Edit product</a></p>
     <details>
       <summary>Delete product</summary>
       <p>Remove {{ product.sku }} from the inventory?</p>

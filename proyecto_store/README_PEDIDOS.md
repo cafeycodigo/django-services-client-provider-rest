@@ -26,7 +26,16 @@ Para probar desde otro backend o una terminal, la API local acepta estas peticio
 
 Para ejecutar los ejemplos Python, abre otra ventana de CMD en la raíz, activa `venv\Scripts\activate.bat` y entra en `proyecto_store`. Guarda cada ejemplo en un archivo `.py` y ejecútalo con `python nombre_del_archivo.py`. Deja Django ejecutándose en la primera ventana.
 
-## 2. Solicita el catálogo y elige los IDs
+## 2. Compra desde la web
+
+1. Abre [Inventory](http://127.0.0.1:8008/) y pulsa **Add to cart** en un producto.
+2. En **Cart**, ajusta las unidades con **Update**, retira productos con **Remove** y revisa el total.
+3. Pulsa **Submit order request**. `core/cart.py` envía los IDs y las cantidades a la API con `requests.post()`. Si la API confirma el pedido, la web vacía el carrito y abre el detalle con el código de seguimiento.
+4. Abre **Order requests** para consultar los pedidos enviados desde tu sesión. Si inicias sesión como personal en Django Admin, esta pantalla muestra todos los pedidos. **Track order** permite consultar un pedido con su código desde otro navegador.
+
+Si se pierde la respuesta al enviar el carrito, pulsa **Retry order request**. La web repite el POST con el mismo encabezado `Idempotency-Key`. Si el primer intento guardó el pedido, la API devuelve el mismo código de seguimiento con `200` y conserva el stock restante.
+
+## 3. Solicita el catálogo y elige los IDs
 
 ```python
 import requests
@@ -40,7 +49,7 @@ for product in response.json():
 
 Usa el `id` que devuelve la API como `product_id`. El SKU es el código comercial del catálogo. El pedido usa el ID numérico.
 
-## 3. Envía la lista de productos
+## 4. Envía la lista de productos
 
 Reemplaza `1` y `2` con los IDs que viste en el catálogo y elige cantidades disponibles.
 
@@ -74,7 +83,7 @@ Una compra exitosa responde `201 Created` y empieza en `preparing`. El servidor 
 | `404` | Algún producto solicitado no existe. |
 | `409` | Algún producto tiene menos stock que la cantidad solicitada. |
 
-## 4. Consulta el reporte con el código
+## 5. Consulta el reporte con el código
 
 Abre [Track order](http://127.0.0.1:8008/track/) y pega el código. La vista de `core` hace un `requests.get()` a la API y muestra el reporte en un template. También puedes usar el siguiente bloque de Python con el mismo código.
 
@@ -102,11 +111,11 @@ print(report["currency"], report["total"])
 
 Para practicar sin crear pedidos a mano, ejecuta `python manage.py seed_orders` después de `seed_products`. Crea un pedido de prueba por estado, imprime sus códigos y descuenta una unidad del catálogo por pedido nuevo. Volver a ejecutar el comando conserva los estados actuales y evita duplicar pedidos o descontar el stock nuevamente. Usa estos códigos solo en el laboratorio.
 
-## 5. Actualiza el estado como encargado
+## 6. Actualiza el estado como encargado
 
 Si aún no tienes una cuenta para Django Admin, ejecuta `python manage.py createsuperuser`. En [Django Admin](http://127.0.0.1:8008/admin/), abre **Orders**, busca el código y cambia **Status** a **In transit** o **Delivered**. Guarda y vuelve a ejecutar el GET con el mismo código para ver el cambio. La cuenta del encargado es para Django Admin. El comprador sigue consultando el reporte sin Bearer.
 
-## 6. Sigue el código y comprueba el resultado
+## 7. Sigue el código y comprueba el resultado
 
 1. `api_v1/urls.py` conecta cada URL con su vista mediante `path()`.
 2. `api_v1/orders.py` valida los IDs y cantidades recibidos. `core/orders.py` descuenta el stock y guarda la boleta y el pedido dentro de la misma transacción.

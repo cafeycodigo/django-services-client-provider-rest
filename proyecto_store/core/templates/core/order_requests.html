@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% block title %}Order requests{% endblock %}
+{% block content %}
+<section class="heading">
+  <div>
+    <h1>{% if user.is_staff %}All order requests{% else %}My order requests{% endif %}</h1>
+    {% if not user.is_staff %}<p>Orders placed from this browser session.</p>{% endif %}
+  </div>
+  <a href="{% url 'order-tracking' %}">Look up a tracking code</a>
+</section>
+{% if orders %}
+<div class="table-scroll">
+  <table>
+    <thead><tr><th scope="col">Tracking code</th><th scope="col">Status</th><th scope="col">Submitted</th><th scope="col">Details</th></tr></thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td><code>{{ order.tracking_code }}</code></td>
+        <td>{{ order.get_status_display }}</td>
+        <td>{{ order.receipt.issued_at|date:"Y-m-d H:i" }}</td>
+        <td><a href="{% url 'order-request-detail' order.tracking_code %}" aria-label="View order {{ order.tracking_code }}">View details</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>No order requests have been submitted yet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "core/base.html" %}
+{% block title %}Order request details{% endblock %}
+{% block content %}
+<p><a href="{% url 'order-requests' %}">Back to order requests</a></p>
+<h1>Order request details</h1>
+{% if errors %}{% include "core/errors.html" %}{% endif %}
+{% if report %}{% include "core/order_report.html" %}{% endif %}
+{% endblock %}

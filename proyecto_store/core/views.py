@@ -5,7 +5,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .services import ApiError, api_base_url, read_response
+from .services import ApiError, api_base_url, browser_image_url, read_response
 
 JSON_HEADERS = {"Accept": "application/json"}
 
@@ -28,6 +28,8 @@ def product_list(request):
         return connection_error(request)
     except ApiError as error:
         return error_page(request, error)
+    for product in products:
+        product["image_url"] = browser_image_url(request, product["image_url"])
     return render(request, "core/list.html", {"products": products})
 
 
@@ -41,6 +43,7 @@ def view_product(request, product_id):
         return connection_error(request)
     except ApiError as error:
         return error_page(request, error)
+    product["image_url"] = browser_image_url(request, product["image_url"])
     return render(request, "core/detail.html", {"product": product})
 
 

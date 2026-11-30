@@ -1,5 +1,7 @@
 from collections.abc import Mapping
+from uuid import UUID
 
+from django.db import IntegrityError
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from rest_framework.decorators import api_view
@@ -57,12 +59,37 @@ def read_items(data):
 def create_order(request):
     try:
         quantities = read_items(request.data)
-        order = place_order(quantities)
     except OrderError as error:
         return Response({"detail": str(error)}, status=error.status)
 
+    checkout_key = None
+    key = request.headers.get("Idempotency-Key")
+    if key is not None:
+        try:
+            checkout_key = UUID(key)
+        except ValueError:
+            return Response({"detail": "Idempotency-Key must be a UUID."}, status=400)
+
+    existing = Order.objects.filter(checkout_key=checkout_key).first() if checkout_key else None
+    if existing is None:
+        try:
+            order = place_order(quantities, checkout_key=checkout_key)
+        except (OrderError, IntegrityError) as error:
+            # A retry may have found stock already reserved by the first request.
+            existing = Order.objects.filter(checkout_key=checkout_key).first() if checkout_key else None
+            if existing is None:
+                if isinstance(error, OrderError):
+                    return Response({"detail": str(error)}, status=error.status)
+                raise
+
+    if existing is not None:
+        saved = dict(existing.receipt.lines.values_list("product_id", "quantity"))
+        if saved != quantities:
+            return Response({"detail": "This checkout was already used for different items."}, status=409)
+        order = existing
+
     data = order_data(order)
-    return Response(data, status=201, headers={"Location": data["tracking_url"]})
+    return Response(data, status=200 if existing else 201, headers={"Location": data["tracking_url"]})
 
 
 @never_cache

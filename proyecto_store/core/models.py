@@ -82,6 +82,7 @@ class Order(models.Model):
         DELIVERED = "delivered", "Delivered"
 
     tracking_code = models.UUIDField(default=uuid4, unique=True, editable=False)
+    checkout_key = models.UUIDField(null=True, blank=True, unique=True, editable=False)
     receipt = models.OneToOneField(Receipt, on_delete=models.PROTECT)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PREPARING)
     updated_at = models.DateTimeField(auto_now=True)

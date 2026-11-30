@@ -15,6 +15,12 @@
       <p class="secondary">{{ product.category_name }} · {{ product.sku }}</p>
       <h2><a href="{% url 'product-view' product.id %}">{{ product.name }}</a></h2>
       <p class="metrics"><strong>CLP {{ product.price }}</strong><span>{{ product.stock }} in stock</span></p>
+      {% if product.stock > 0 %}
+      <form method="post" action="{% url 'cart-add' product.id %}">
+        {% csrf_token %}
+        <button class="button" type="submit">Add to cart</button>
+      </form>
+      {% endif %}
     </div>
   </article>
   {% empty %}

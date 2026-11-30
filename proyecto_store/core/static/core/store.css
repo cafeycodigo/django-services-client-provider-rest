@@ -36,6 +36,19 @@ label { display: grid; gap: .3rem; font-weight: 600; }
 input, textarea, select { padding: .6rem; border: 1px solid #97aaa3; border-radius: .25rem; background: #fff; font: inherit; }
 .product-form button { justify-self: start; }
 .tracking-report { margin-top: 1.5rem; padding: 1rem; border: 1px solid #ccd7d3; background: #fff; overflow-wrap: anywhere; }
+.cart-list { display: grid; gap: .8rem; }
+.cart-line { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border: 1px solid #ccd7d3; background: #fff; padding: 1rem; }
+.cart-line h2 { font-size: 1.1rem; margin: 0; }
+.cart-line p { margin: .3rem 0; }
+.cart-controls { display: flex; align-items: end; flex-wrap: wrap; gap: .6rem; }
+.cart-controls input { width: 5rem; }
+.text-button { background: transparent; border: 0; color: #912e28; text-decoration: underline; font: inherit; padding: .55rem .35rem; cursor: pointer; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { border-bottom: 1px solid #ccd7d3; text-align: left; padding: .75rem; }
+.messages { list-style: none; padding: 0; }
+.messages li { padding: .75rem; border-inline-start: .3rem solid #005d51; background: #e6f1ed; }
+.messages li.error { border-color: #912e28; background: #fff0eb; }
 .error { margin-block: 1rem; padding: .8rem; background: #fff0eb; border-left: .3rem solid #912e28; }
 :focus-visible { outline: 3px solid #188075; outline-offset: 3px; }
 @media (max-width: 42rem) { .detail { grid-template-columns: 1fr; } }
