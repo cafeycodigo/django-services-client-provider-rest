@@ -18,6 +18,8 @@ python manage.py runserver 8008
 
 Open [the inventory](http://127.0.0.1:8008/) or [the JSON API](http://127.0.0.1:8008/api/v1/products/). Keep the development server threaded so it can handle the page request and the API request at the same time. If you change the port, set `STORE_API_URL` to the new local base URL ending in `/api/v1`.
 
+`django-cors-headers` is included in `requirements.txt`. For browser clients, `/api/v1/` accepts origins `http://localhost:5173` and `http://127.0.0.1:5173`. Set `STORE_CORS_ORIGINS` to a comma-separated list of exact origins if your frontend uses another port.
+
 Para consultar un pedido, abre [Track order](http://127.0.0.1:8008/track/) y pega uno de los códigos impresos por `seed_orders`. La [guía de pedidos y seguimiento](README_PEDIDOS.md) muestra el flujo del comprador sin Bearer token.
 
 ## Follow the CRUD
