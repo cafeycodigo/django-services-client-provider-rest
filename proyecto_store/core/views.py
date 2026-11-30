@@ -1,17 +1,29 @@
+import requests
+from django.conf import settings
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .services import ApiError, call_api
+from .services import ApiError, read_response
+
+JSON_HEADERS = {"Accept": "application/json"}
 
 
 def error_page(request, error):
     return render(request, "core/error.html", {"errors": error.detail}, status=error.status)
 
 
+def connection_error(request):
+    return error_page(request, ApiError(502, {"detail": "The product API could not be reached."}))
+
+
 @require_GET
 def product_list(request):
+    url = f"{settings.STORE_API_URL}/products/"
     try:
-        products = call_api("GET", "products/")
+        response = requests.get(url, headers=JSON_HEADERS, timeout=5)
+        products = read_response(response)
+    except requests.RequestException:
+        return connection_error(request)
     except ApiError as error:
         return error_page(request, error)
     return render(request, "core/list.html", {"products": products})
@@ -19,27 +31,42 @@ def product_list(request):
 
 @require_GET
 def view_product(request, product_id):
+    url = f"{settings.STORE_API_URL}/products/{product_id}/"
     try:
-        product = call_api("GET", f"products/{product_id}/")
+        response = requests.get(url, headers=JSON_HEADERS, timeout=5)
+        product = read_response(response)
+    except requests.RequestException:
+        return connection_error(request)
     except ApiError as error:
         return error_page(request, error)
     return render(request, "core/detail.html", {"product": product})
 
 
 def product_form(request, product_id=None):
-    route = "products/" if product_id is None else f"products/{product_id}/"
+    url = f"{settings.STORE_API_URL}/products/"
+    if product_id is not None:
+        url = f"{url}{product_id}/"
     title = "Add product" if product_id is None else "Edit product"
     errors = {}
     status = 200
     try:
-        categories = call_api("GET", "categories/")
-        suppliers = call_api("GET", "suppliers/")
+        category_response = requests.get(
+            f"{settings.STORE_API_URL}/categories/", headers=JSON_HEADERS, timeout=5
+        )
+        categories = read_response(category_response)
+        supplier_response = requests.get(
+            f"{settings.STORE_API_URL}/suppliers/", headers=JSON_HEADERS, timeout=5
+        )
+        suppliers = read_response(supplier_response)
         if request.method == "POST":
             fields = ("sku", "name", "description", "price", "stock", "category", "supplier")
             data = {field: request.POST.get(field, "") for field in fields}
-            method = "POST" if product_id is None else "PUT"
             try:
-                product = call_api(method, route, data)
+                if product_id is None:
+                    response = requests.post(url, json=data, headers=JSON_HEADERS, timeout=5)
+                else:
+                    response = requests.put(url, json=data, headers=JSON_HEADERS, timeout=5)
+                product = read_response(response)
                 return redirect("product-view", product_id=product["id"])
             except ApiError as error:
                 if error.status not in (400, 409):
@@ -47,9 +74,12 @@ def product_form(request, product_id=None):
                 errors = error.detail
                 status = error.status
         elif product_id is not None:
-            data = call_api("GET", route)
+            response = requests.get(url, headers=JSON_HEADERS, timeout=5)
+            data = read_response(response)
         else:
             data = {"stock": 0}
+    except requests.RequestException:
+        return connection_error(request)
     except ApiError as error:
         return error_page(request, error)
 
@@ -71,8 +101,12 @@ def edit_product(request, product_id):
 
 @require_POST
 def delete_product(request, product_id):
+    url = f"{settings.STORE_API_URL}/products/{product_id}/"
     try:
-        call_api("DELETE", f"products/{product_id}/")
+        response = requests.delete(url, headers=JSON_HEADERS, timeout=5)
+        read_response(response)
+    except requests.RequestException:
+        return connection_error(request)
     except ApiError as error:
         return error_page(request, error)
     return redirect("products")

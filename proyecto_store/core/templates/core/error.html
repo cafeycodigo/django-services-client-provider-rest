@@ -1,0 +1,7 @@
+{% extends "core/base.html" %}
+{% block title %}Request failed{% endblock %}
+{% block content %}
+<h1>Request failed</h1>
+{% include "core/errors.html" %}
+<a href="{% url 'products' %}">Back to inventory</a>
+{% endblock %}

@@ -1,21 +1,21 @@
 import requests
-from django.conf import settings
 
 
 class ApiError(Exception):
     def __init__(self, status, detail):
         super().__init__(detail)
         self.status = status
-        self.detail = detail
+        if not isinstance(detail, dict):
+            detail = {"detail": detail}
+        self.detail = {
+            field: value if isinstance(value, list) else [str(value)]
+            for field, value in detail.items()
+        }
 
 
-def call_api(method, route, data=None):
-    # The site calls its own API. The browser never talks to the database.
-    url = f"{settings.STORE_API_URL}/{route}"
+def read_response(response):
+    # A successful DELETE returns no JSON body.
     try:
-        response = requests.request(
-            method, url, json=data, headers={"Accept": "application/json"}, timeout=5
-        )
         if response.status_code == 204:
             return None
         payload = response.json()

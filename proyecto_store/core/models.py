@@ -1,4 +1,5 @@
 from decimal import Decimal
+from uuid import uuid4
 
 from django.core.validators import MinValueValidator
 from django.db import models
@@ -72,3 +73,18 @@ class ReceiptDetail(models.Model):
     @property
     def subtotal(self):
         return self.quantity * self.unit_price
+
+
+class Order(models.Model):
+    class Status(models.TextChoices):
+        PREPARING = "preparing", "Preparing"
+        IN_TRANSIT = "in_transit", "In transit"
+        DELIVERED = "delivered", "Delivered"
+
+    tracking_code = models.UUIDField(default=uuid4, unique=True, editable=False)
+    receipt = models.OneToOneField(Receipt, on_delete=models.PROTECT)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PREPARING)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return str(self.tracking_code)

@@ -1,0 +1,32 @@
+{% extends "core/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'products' %}">Back to inventory</a></p>
+<h1>{{ title }}</h1>
+{% if errors %}{% include "core/errors.html" %}{% endif %}
+<form method="post" class="product-form">
+  {% csrf_token %}
+  <label>SKU <input name="sku" maxlength="24" value="{{ data.sku }}" required></label>
+  <label>Name <input name="name" maxlength="120" value="{{ data.name }}" required></label>
+  <label>Description <textarea name="description" rows="3">{{ data.description }}</textarea></label>
+  <label>Price (CLP) <input name="price" type="number" min="0" step="1" value="{{ data.price }}" required></label>
+  <label>Stock <input name="stock" type="number" min="0" step="1" value="{{ data.stock }}" required></label>
+  <label>Category
+    <select name="category" required>
+      <option value="">Select a category</option>
+      {% for category in categories %}
+      <option value="{{ category.id }}" {% if category.id|stringformat:"s" == data.category|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Manufacturer
+    <select name="supplier" required>
+      <option value="">Select a manufacturer</option>
+      {% for supplier in suppliers %}
+      <option value="{{ supplier.id }}" {% if supplier.id|stringformat:"s" == data.supplier|stringformat:"s" %}selected{% endif %}>{{ supplier.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="button" type="submit">Save product</button>
+</form>
+{% endblock %}

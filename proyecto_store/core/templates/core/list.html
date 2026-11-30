@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+{% block content %}
+<section class="heading">
+  <div>
+    <h1>Product inventory</h1>
+    <p>{{ products|length }} products in the catalog</p>
+  </div>
+  <a class="button" href="{% url 'product-create' %}">Add product</a>
+</section>
+<div class="catalog">
+  {% for product in products %}
+  <article class="product">
+    {% if product.image_url %}<img src="{{ product.image_url }}" alt="" width="400" height="250" loading="lazy">{% endif %}
+    <div class="product-info">
+      <p class="secondary">{{ product.category_name }} · {{ product.sku }}</p>
+      <h2><a href="{% url 'product-view' product.id %}">{{ product.name }}</a></h2>
+      <p class="metrics"><strong>CLP {{ product.price }}</strong><span>{{ product.stock }} in stock</span></p>
+    </div>
+  </article>
+  {% empty %}
+  <p>The inventory is empty. Add a product to get started.</p>
+  {% endfor %}
+</div>
+{% endblock %}

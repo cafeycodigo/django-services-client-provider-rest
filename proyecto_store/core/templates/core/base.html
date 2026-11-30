@@ -1,0 +1,22 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Product inventory{% endblock %} | MICRO-STORE</title>
+  <link rel="stylesheet" href="{% static 'core/store.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="{% url 'products' %}">MICRO-STORE</a>
+      <nav aria-label="Main navigation">
+        <a href="{% url 'products' %}">Inventory</a>
+        <a href="{% url 'admin:index' %}">Admin</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">{% block content %}{% endblock %}</main>
+</body>
+</html>

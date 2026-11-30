@@ -1,0 +1,8 @@
+<div class="error" role="alert">
+  <strong>Check the following details.</strong>
+  <ul>
+    {% for field, feedback in errors.items %}
+      <li>{{ field|capfirst }}: {{ feedback|join:" " }}</li>
+    {% endfor %}
+  </ul>
+</div>

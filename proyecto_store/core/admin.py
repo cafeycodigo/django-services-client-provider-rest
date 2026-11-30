@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Category, Customer, Product, Receipt, ReceiptDetail, Supplier
+from .models import Category, Customer, Order, Product, Receipt, ReceiptDetail, Supplier
 
 admin.site.site_header = "MICRO-STORE Administration"
 
@@ -21,6 +21,25 @@ class ReceiptDetailInline(admin.TabularInline):
 class ReceiptAdmin(admin.ModelAdmin):
     list_display = ["id", "customer", "issued_at", "total"]
     inlines = [ReceiptDetailInline]
+
+    def has_change_permission(self, request, obj=None):
+        if obj is not None and hasattr(obj, "order"):
+            return False
+        return super().has_change_permission(request, obj)
+
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = ["tracking_code", "status", "receipt", "updated_at"]
+    list_filter = ["status"]
+    search_fields = ["tracking_code"]
+    readonly_fields = ["tracking_code", "receipt", "updated_at"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 admin.site.register([Category, Supplier, Customer])
