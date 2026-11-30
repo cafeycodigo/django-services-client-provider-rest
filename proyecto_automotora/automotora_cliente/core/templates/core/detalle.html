@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% block contenido %}
+<h1>{{ vehiculo.marca }} {{ vehiculo.modelo }}</h1>
+<dl>
+  <dt>Patente</dt><dd>{{ vehiculo.patente }}</dd>
+  <dt>Año</dt><dd>{{ vehiculo.anio }}</dd>
+  <dt>Precio (CLP)</dt><dd>{{ vehiculo.precio }}</dd>
+  <dt>Disponibilidad</dt><dd>{{ vehiculo.disponible|yesno:"Disponible,No disponible" }}</dd>
+</dl>
+<a href="{% url 'editar' vehiculo.id %}">Editar vehículo</a>
+<details>
+  <summary>Eliminar vehículo</summary>
+  <form method="post" action="{% url 'eliminar' vehiculo.id %}">
+    {% csrf_token %}
+    <button type="submit">Confirmar eliminación</button>
+  </form>
+</details>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block contenido %}
+<h1>Inventario de vehículos</h1>
+<a href="{% url 'crear' %}">Registrar vehículo</a>
+<ul>
+  {% for vehiculo in vehiculos %}
+  <li><a href="{% url 'detalle' vehiculo.id %}">{{ vehiculo.patente }} · {{ vehiculo.marca }} {{ vehiculo.modelo }}</a></li>
+  {% empty %}
+  <li>El inventario está vacío.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventario · Automotora</title>
+  <style>
+    body { max-width: 60rem; margin: auto; padding: 2rem 1rem; font: 1rem system-ui; background: #f5f8f7; color: #152427; }
+    header { border-bottom: 1px solid #a9bfba; padding-bottom: 1rem; }
+    a { color: #00634f; }
+    form p { display: grid; gap: .35rem; max-width: 30rem; }
+    input, button { font: inherit; padding: .5rem; }
+    li { margin-block: .65rem; }
+  </style>
+</head>
+<body>
+  <header><a href="{% url 'vehiculos' %}">Automotora · Inventario</a></header>
+  <main>{% block contenido %}{% endblock %}</main>
+</body>
+</html>

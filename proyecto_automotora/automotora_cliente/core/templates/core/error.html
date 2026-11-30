@@ -1,0 +1,6 @@
+{% extends "core/base.html" %}
+{% block contenido %}
+<h1>No se pudo completar la operación</h1>
+<p role="alert">{{ error }}</p>
+<a href="{% url 'vehiculos' %}">Volver al inventario</a>
+{% endblock %}

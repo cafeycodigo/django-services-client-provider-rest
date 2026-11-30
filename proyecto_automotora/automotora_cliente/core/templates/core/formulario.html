@@ -1,0 +1,36 @@
+{% extends "core/base.html" %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+{% if errores %}
+<ul role="alert">
+  {% for campo, mensajes in errores.items %}
+    {% for mensaje in mensajes %}<li>{{ campo }}: {{ mensaje }}</li>{% endfor %}
+  {% endfor %}
+</ul>
+{% endif %}
+<form method="post">
+  {% csrf_token %}
+  <p>
+    <label for="patente">Patente</label>
+    <input id="patente" name="patente" maxlength="12" value="{{ datos.patente }}" required>
+  </p>
+  <p>
+    <label for="marca">Marca</label>
+    <input id="marca" name="marca" maxlength="60" value="{{ datos.marca }}" required>
+  </p>
+  <p>
+    <label for="modelo">Modelo</label>
+    <input id="modelo" name="modelo" maxlength="80" value="{{ datos.modelo }}" required>
+  </p>
+  <p>
+    <label for="anio">Año</label>
+    <input id="anio" name="anio" type="number" min="1886" max="2100" value="{{ datos.anio }}" required>
+  </p>
+  <p>
+    <label for="precio">Precio (CLP)</label>
+    <input id="precio" name="precio" type="number" min="0" value="{{ datos.precio }}" required>
+  </p>
+  <label><input type="checkbox" name="disponible" {% if datos.disponible %}checked{% endif %}> Disponible</label>
+  <p><button type="submit">Guardar vehículo</button></p>
+</form>
+{% endblock %}

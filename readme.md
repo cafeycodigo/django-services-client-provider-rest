@@ -25,16 +25,16 @@ Cuando se intenta registrar un movimiento, el sistema A consulta la API del sist
 
 ```text
 evaluacion 4 integraciones/
-├── sistema_a/
-│   ├── core/       # Modelo y administración de accesos
-│   ├── api_v1/     # API para registrar entradas y salidas
-│   └── sistema_a/  # Configuración del proyecto Django
-├── sistema_b/
-│   ├── core/       # Casas y vehículos
-│   ├── api_v1/     # API de consulta de vehículos
-│   └── sistema_b/  # Configuración del proyecto Django
-├── frontend/       # Aplicación React/Vite
-└── venv/           # Entorno virtual local, no versionado
+├── sistema_comunidad/
+│   ├── sistema_a/
+│   ├── sistema_b/
+│   ├── frontend_a/
+│   └── frontend_b/
+├── proyecto_calculadora/
+├── proyecto_pokemon/
+├── proyecto_rick/
+├── _www/
+└── venv/
 ```
 
 ## Modelos principales
@@ -127,10 +127,10 @@ Se requiere Python y un entorno virtual con Django instalado.
 ```powershell
 python -m venv venv
 .\venv\Scripts\Activate.ps1
-pip install -r sistema_a/requirements.txt
+pip install -r sistema_comunidad/sistema_a/requirements.txt
 
 # El mismo entorno sirve para el sistema B
-pip install -r sistema_b/requirements.txt
+pip install -r sistema_comunidad/sistema_b/requirements.txt
 
 Las APIs se desarrollan utilizando Django REST Framework.
 ```
@@ -138,11 +138,11 @@ Las APIs se desarrollan utilizando Django REST Framework.
 ## Ejecución del sistema B
 
 ```powershell
-cd sistema_b
-..\venv\Scripts\python.exe manage.py migrate
-..\venv\Scripts\python.exe manage.py seed_data
-..\venv\Scripts\python.exe manage.py createsuperuser
-..\venv\Scripts\python.exe manage.py runserver 8001
+cd sistema_comunidad/sistema_b
+..\..\venv\Scripts\python.exe manage.py migrate
+..\..\venv\Scripts\python.exe manage.py seed_data
+..\..\venv\Scripts\python.exe manage.py createsuperuser
+..\..\venv\Scripts\python.exe manage.py runserver 8001
 ```
 
 Panel administrativo:
@@ -156,11 +156,11 @@ http://localhost:8001/admin/
 En otra terminal:
 
 ```powershell
-cd sistema_a
-..\venv\Scripts\python.exe manage.py migrate
-..\venv\Scripts\python.exe manage.py seed_data
-..\venv\Scripts\python.exe manage.py createsuperuser
-..\venv\Scripts\python.exe manage.py runserver 8000
+cd sistema_comunidad/sistema_a
+..\..\venv\Scripts\python.exe manage.py migrate
+..\..\venv\Scripts\python.exe manage.py seed_data
+..\..\venv\Scripts\python.exe manage.py createsuperuser
+..\..\venv\Scripts\python.exe manage.py runserver 8000
 ```
 
 Panel administrativo:
@@ -228,17 +228,17 @@ PUT    /api/v2/vehiculos/<id>/
 DELETE /api/v2/vehiculos/<id>/
 ```
 
-La aplicación React se encuentra en `frontend/` y administra las viviendas usando estos endpoints. Para instalar las dependencias del backend:
+La aplicación React se encuentra en `sistema_comunidad/frontend_b/` y administra las viviendas usando estos endpoints. Para instalar las dependencias del backend:
 
 ```powershell
-pip install -r sistema_b/requirements.txt
+pip install -r sistema_comunidad/sistema_b/requirements.txt
 
 ## Frontend del sistema A
 
-El frontend independiente de control de acceso se encuentra en `frontend_a/`. Usa `APIServiceAcceso` para enviar la patente y el movimiento al Sistema A.
+El frontend independiente de control de acceso se encuentra en `sistema_comunidad/frontend_a/`. Usa `APIServiceAcceso` para enviar la patente y el movimiento al Sistema A.
 
 ```powershell
-cd frontend_a
+cd sistema_comunidad/frontend_a
 npm install
 npm run dev
 ```
